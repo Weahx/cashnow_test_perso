@@ -39,14 +39,17 @@ class PostRepository extends ServiceEntityRepository
         parent::__construct($registry, Post::class);
     }
 
-    public function findFirst(int $page = 1, ?Tag $tag = null): Paginator
+    public function findFirstOrLast(int $page = 1, ?Tag $tag = null, bool $latestFirst = false): Paginator
     {
+        // chose if it return the newest or the latest
+        $direction = $latestFirst ? 'DESC' : 'ASC';
+
         $qb = $this->createQueryBuilder('p')
             ->addSelect('a', 't')
             ->innerJoin('p.author', 'a')
             ->leftJoin('p.tags', 't')
             ->where('p.publishedAt <= :now')
-            ->orderBy('p.publishedAt', 'ASC')
+            ->orderBy('p.publishedAt', $direction)
             ->setParameter('now', new \DateTimeImmutable())
         ;
 

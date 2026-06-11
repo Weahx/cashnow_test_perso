@@ -56,8 +56,11 @@ final class BlogController extends AbstractController
         if ($request->query->has('tag')) {
             $tag = $tags->findOneBy(['name' => $request->query->get('tag')]);
         }
+        // direction could be modified in user's profile or in the blog page
+        // true = to see the newest posts first / false = to see the latest posts first.
+        $direction = false;
 
-        $latestPosts = $posts->findFirst($page, $tag);
+        $latestPosts = $posts->findFirstOrLast($page, $tag, $direction);
 
         // Every template name also has two extensions that specify the format and
         // engine for that template.
